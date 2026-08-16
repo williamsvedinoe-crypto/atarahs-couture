@@ -31,15 +31,19 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Check formatting
+        working-directory: part-2-contracts
         run: cargo fmt --all -- --check
 
       - name: Run Clippy
+        working-directory: part-2-contracts
         run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Run tests
+        working-directory: part-2-contracts
         run: cargo test --all-features
 
       - name: Build WASM
+        working-directory: part-2-contracts/stellar-contract
         run: cargo build --target wasm32-unknown-unknown --release
 
   frontend-checks:
@@ -47,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./frontend
+        working-directory: ./part-1-frontend
     steps:
       - uses: actions/checkout@v4
 
@@ -56,7 +60,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -89,8 +93,8 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Frontend Security Audit
-        working-directory: ./frontend
+        working-directory: ./part-1-frontend
         run: npm audit --audit-level=moderate

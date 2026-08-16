@@ -1,4 +1,4 @@
-SCAVNGR - PROJECT INITIALIZATION COMPLETE
+BIP7LIP8DAP - PROJECT INITIALIZATION COMPLETE
 ==========================================
 
 ✅ COMPLETED TASKS:
@@ -43,7 +43,7 @@ SCAVNGR - PROJECT INITIALIZATION COMPLETE
 
 📁 DIRECTORY STRUCTURE:
 
-Scavenger/
+BIP7LIP8DAP/
 ├── stellar-contract/          # Soroban smart contract
 │   ├── src/
 │   │   ├── lib.rs            # Main contract

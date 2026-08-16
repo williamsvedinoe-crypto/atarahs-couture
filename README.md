@@ -1,31 +1,34 @@
-# Scavngr - Stellar Recycling Platform
+# chula-dush - Stellar Recycling Platform
 
-A decentralized recycling platform built on Stellar blockchain using Soroban smart contracts. Scavngr connects recyclers, collectors, and manufacturers in a transparent and efficient ecosystem.
+chula-dush is a decentralized recycling platform built on Stellar using Soroban smart contracts. It connects recyclers, collectors, manufacturers, and administrators in a transparent supply chain for waste tracking and incentive distribution.
 
-## Project Structure
+## What this project includes
+
+- A modern frontend experience for participants and admins
+- Soroban smart contracts for registration, waste tracking, transfers, and incentives
+- A bridge layer and demo tooling for local development and testing
+- CI workflows for automated validation
+
+## Repository structure
 
 ```
-Scavenger/
-├── stellar-contract/      # Soroban smart contract (Rust) - canonical implementation
-│   ├── src/
-│   │   ├── lib.rs        # Main contract implementation
-│   │   ├── types.rs      # Types: ParticipantRole, Waste, Incentive, GlobalMetrics, etc.
-│   │   ├── events.rs     # Contract event emitters
-│   │   └── validation.rs # Input validation helpers
-│   ├── tests/            # Integration and unit tests
-│   └── Cargo.toml
-├── frontend/             # React frontend (to be implemented)
-├── Cargo.toml           # Workspace configuration
-├── soroban.toml         # Soroban CLI configuration
+chula-dush/
+├── part-1-frontend/      # React + TypeScript application
+├── part-2-contracts/     # Soroban contract workspace
+├── part-3-bridge/        # Local bridge and demo utilities
+├── .github/              # CI and contribution templates
+├── CONTRIBUTING.md       # Contributor guidance
+├── CODE_OF_CONDUCT.md    # Community expectations
 └── README.md
 ```
 
-## Features
+## Key features
 
-- **Role-Based Participant System**: Recycler, Collector, and Manufacturer roles
-- **Participant Registration**: On-chain participant management
-- **Role Validation**: Permission checks for different actions
-- **Soroban Storage**: Efficient on-chain data storage
+- Role-based participant system for recyclers, collectors, and manufacturers
+- On-chain participant management and role validation
+- Waste submission, transfer, and verification flows
+- Incentive creation and reward distribution logic
+- Frontend support for local and testnet deployment scenarios
 
 ## Prerequisites
 
@@ -33,32 +36,42 @@ Scavenger/
 - Soroban CLI
 - Stellar account with XLM (for deployment)
 
-## Installation
+## Quick start
+
+### Frontend
 
 ```bash
-# Install Rust
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# Add WASM target
-rustup target add wasm32-unknown-unknown
-
-# Install Soroban CLI
-cargo install --locked soroban-cli --features opt
+cd part-1-frontend
+npm install
+npm run dev
 ```
+
+### Contracts
+
+```bash
+cd part-2-contracts
+cargo test
+```
+
+### Prerequisites
+
+- Rust 1.70+ with the WASM target installed
+- Node.js 20+
+- Soroban CLI for contract deployment
 
 ## Build
 
 ```bash
 # Build the contract
+cd part-2-contracts/stellar-contract
 cargo build --release
 
 # Build WASM
-cd stellar-contract
 cargo build --target wasm32-unknown-unknown --release
 
 # Optimize WASM
 soroban contract optimize \
-  --wasm target/wasm32-unknown-unknown/release/stellar_scavngr_contract.wasm
+  --wasm target/wasm32-unknown-unknown/release/stellar_chula-dush_contract.wasm
 ```
 
 ## Testing
@@ -82,7 +95,7 @@ docker run --rm -it -p 8000:8000 \
 
 # Deploy contract
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/stellar_scavngr_contract.optimized.wasm \
+  --wasm target/wasm32-unknown-unknown/release/stellar_chula-dush_contract.wasm \
   --source <YOUR_SECRET_KEY> \
   --network standalone
 ```
@@ -94,11 +107,11 @@ soroban contract deploy \
 soroban keys generate testnet-deployer
 
 # Fund account
-curl "https://friendbot.stellar.org?addr=$(soroban keys address testnet-deployer)"
+
 
 # Deploy
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/stellar_scavngr_contract.optimized.wasm \
+  --wasm target/wasm32-unknown-unknown/release/stellar_chula-dush_contract.optimized.wasm \
   --source testnet-deployer \
   --network testnet
 ```
@@ -161,7 +174,7 @@ pub enum ParticipantRole {
 
 ## Environment Variables
 
-Copy `frontend/.env.example` to `frontend/.env` and fill in the values.
+Copy `part-1-frontend/.env.example` to `part-1-frontend/.env` and fill in the values.
 
 | Variable | Required | Description |
 |---|---|---|
@@ -178,17 +191,19 @@ Copy `frontend/.env.example` to `frontend/.env` and fill in the values.
 
 The app validates `VITE_CONTRACT_ID`, `VITE_NETWORK`, and `VITE_RPC_URL` at startup and will throw a clear error if any are missing or invalid.
 
-## Development
+## Development notes
 
 ```bash
-# Format code
+# Format Rust code
 cargo fmt
 
-# Run linter
+# Lint Rust code
 cargo clippy
 
-# Watch for changes
-cargo watch -x test
+# Run frontend checks
+cd part-1-frontend
+npm run lint
+npm run test
 ```
 
 ## CI/CD
@@ -216,6 +231,24 @@ Pull requests must pass all CI checks before merging. Configure branch protectio
 3. Enable "Require status checks to pass before merging"
 4. Select: `Rust Quality Checks`, `Frontend Quality Checks`, `Security Audit`
 5. Enable "Require branches to be up to date before merging"
+
+## Contributing
+
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for setup guidance, contribution expectations, and good first issues.
+
+## Three linked parts
+
+1. Frontend
+   - React app in [part-1-frontend](part-1-frontend)
+   - Start it with `cd part-1-frontend && npm install && npm run dev`
+
+2. Contract adapter
+   - Soroban contract in [part-2-contracts/stellar-contract](part-2-contracts/stellar-contract)
+   - The frontend talks to it through [part-1-frontend/src/api/client.ts](part-1-frontend/src/api/client.ts)
+
+3. Local bridge
+   - Lightweight fallback service in [part-3-bridge/bridge/server.mjs](part-3-bridge/bridge/server.mjs)
+   - The frontend proxies `/api/bridge/stats` to this service via Vite
 
 ## License
 

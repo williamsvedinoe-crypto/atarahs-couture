@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: mainnet
-      url: https://scavenger.app
+      url: https://app.chula-dush.example
 
     steps:
       - name: Checkout code
@@ -42,23 +42,23 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm ci
 
       - name: Lint code
-        run: |
-          cd frontend && npm run lint
+        working-directory: part-1-frontend
+        run: npm run lint
 
       - name: Build contract
-        working-directory: stellar-contract
+        working-directory: part-2-contracts/stellar-contract
         run: |
           cargo build --target wasm32-unknown-unknown --release
 
       - name: Deploy contract to mainnet
-        working-directory: stellar-contract
+        working-directory: part-2-contracts/stellar-contract
         env:
           STELLAR_SECRET_KEY: ${{ secrets.STELLAR_MAINNET_SECRET_KEY }}
           SOROBAN_RPC_HOST: https://soroban-mainnet.stellar.org
@@ -70,7 +70,7 @@ jobs:
           echo "CONTRACT_ID=$SOROBAN_CONTRACT_ID" >> $GITHUB_ENV
 
       - name: Build frontend
-        working-directory: frontend
+        working-directory: part-1-frontend
         env:
           VITE_API_URL: https://api.scavenger.app
           VITE_NETWORK: mainnet
@@ -80,12 +80,12 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_MAINNET_SITE_ID }}
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: |
           npx netlify-cli deploy --prod --dir=dist
 
       - name: Run smoke tests
-        working-directory: frontend
+        working-directory: part-1-frontend
         env:
           API_URL: https://api.scavenger.app
         run: npm run test:smoke 2>/dev/null || echo "No smoke tests configured"
@@ -93,7 +93,7 @@ jobs:
       - name: Run security checks
         run: |
           # Basic security checks
-          cd stellar-contract && cargo clippy --target wasm32-unknown-unknown --release -- -D warnings || true
+          cd part-2-contracts/stellar-contract && cargo clippy --target wasm32-unknown-unknown --release -- -D warnings || true
 
       - name: Create release
         uses: softprops/action-gh-release@v1
@@ -141,6 +141,6 @@ jobs:
         with:
           name: mainnet-deployment-logs
           path: |
-            stellar-contract/target/wasm32-unknown-unknown/release/*.wasm
-            frontend/dist/
+            part-2-contracts/stellar-contract/target/wasm32-unknown-unknown/release/*.wasm
+            part-1-frontend/dist/
           retention-days: 30

@@ -31,21 +31,21 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm ci
 
       - name: Build frontend
-        working-directory: frontend
+        working-directory: part-1-frontend
         env:
           VITE_API_URL: https://api-testnet.scavenger.app
           VITE_NETWORK: testnet
         run: npm run build
 
       - name: Run Lighthouse CI
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: |
           npm install -g @lhci/cli@*
           lhci autorun --config=lighthouserc.json --upload.target=temporary-public-storage || echo "Warning: Lighthouse CI had issues"
@@ -55,7 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-results
-          path: frontend/.lighthouse/
+          path: part-1-frontend/.lighthouse/
           retention-days: 30
 
       - name: Comment PR with performance results
@@ -67,7 +67,7 @@ jobs:
             const path = require('path');
             
             // Try to find Lighthouse results
-            const reportPath = path.join(process.env.GITHUB_WORKSPACE, 'frontend', '.lighthouse');
+            const reportPath = path.join(process.env.GITHUB_WORKSPACE, 'part-1-frontend', '.lighthouse');
             let message = '## ⚡ Performance Report\n\n';
             
             if (fs.existsSync(reportPath)) {
@@ -102,18 +102,18 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm ci
 
       - name: Build frontend
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm run build
 
       - name: Analyze bundle size
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: |
           echo "## Bundle Analysis" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -130,7 +130,7 @@ jobs:
             const fs = require('fs');
             const path = require('path');
             
-            const distPath = path.join(process.env.GITHUB_WORKSPACE, 'frontend', 'dist');
+            const distPath = path.join(process.env.GITHUB_WORKSPACE, 'part-1-frontend', 'dist');
             const exec = require('child_process').execSync;
             
             let output = '## 📦 Bundle Size Report\n\n';
@@ -178,14 +178,14 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: part-1-frontend/package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm ci
 
       - name: Build frontend with analysis
-        working-directory: frontend
+        working-directory: part-1-frontend
         run: npm run build
 
       - name: Generate performance report
